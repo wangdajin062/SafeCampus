@@ -1,0 +1,113 @@
+// ══════════════════════════════════════════════════════════
+// Campus Safety App v5 — Module build.gradle
+// ══════════════════════════════════════════════════════════
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.campus.safety'
+    compileSdk 37
+
+    defaultConfig {
+        applicationId "com.campus.safety"
+        minSdk 24                     // Android 7.0+ covers 94.3% of CN market
+        targetSdk 37
+        versionCode 50
+        versionName "5.0.0"
+
+        vectorDrawables.useSupportLibrary true
+
+        buildConfigField "String", "API_BASE_URL",
+            '"http://10.0.2.2:8000/"'
+        buildConfigField "String", "API_BASE_URL_DEV",
+            '"http://192.168.1.101:8000/"'
+
+        // NDK ABIs for llama.cpp native inference
+        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'),
+                          'proguard-rules.pro'
+            buildConfigField "Boolean", "DEBUG_MODE", "false"
+        }
+        debug {
+            buildConfigField "Boolean", "DEBUG_MODE", "true"
+            buildConfigField "String", "API_BASE_URL",
+                '"http://192.168.1.101:8000/"'  // USB debug phone → host LAN IP
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        viewBinding true
+        buildConfig true
+    }
+
+    packagingOptions {
+        resources {
+            excludes += ['META-INF/DEPENDENCIES', 'META-INF/NOTICE', 'META-INF/LICENSE']
+        }
+    }
+    buildToolsVersion '37.0.0'
+}
+
+dependencies {
+    // ── AndroidX core ─────────────────────────────────────
+    implementation 'androidx.appcompat:appcompat:1.7.1'
+    implementation 'androidx.core:core:1.15.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.2.1'
+    implementation 'androidx.recyclerview:recyclerview:1.4.0'
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
+    implementation 'androidx.viewpager2:viewpager2:1.1.0'
+    implementation 'androidx.fragment:fragment:1.8.1'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel:2.9.2'
+    implementation 'androidx.lifecycle:lifecycle-livedata:2.9.2'
+    implementation 'androidx.lifecycle:lifecycle-runtime:2.9.2'
+    implementation 'androidx.navigation:navigation-fragment:2.9.3'
+    implementation 'androidx.navigation:navigation-ui:2.9.3'
+
+    // ── Material Design ───────────────────────────────────
+    implementation 'com.google.android.material:material:1.13.0'
+
+    // ── Security ─────────────────────────────────────────
+    implementation 'androidx.security:security-crypto:1.1.0-alpha09'
+    implementation 'androidx.biometric:biometric:1.1.0'
+
+    // ── Network ──────────────────────────────────────────
+    implementation 'com.squareup.retrofit2:retrofit:2.11.0'
+    implementation 'com.squareup.retrofit2:converter-gson:2.11.0'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    implementation 'com.squareup.okhttp3:logging-interceptor:4.12.0'
+    implementation 'com.squareup.okhttp3:okhttp-sse:4.12.0'
+
+    // ── JSON ─────────────────────────────────────────────
+    implementation 'com.google.code.gson:gson:2.12.0'
+
+    // ── Image loading ────────────────────────────────────
+    implementation 'io.coil-kt:coil:2.7.0'
+
+    // ── Firebase Cloud Messaging ─────────────────────────
+    implementation platform('com.google.firebase:firebase-bom:34.15.0')
+    implementation 'com.google.firebase:firebase-messaging'
+    implementation 'com.google.firebase:firebase-analytics'
+
+    // ── Background work (v6.0) ────────────────────────────
+    implementation 'androidx.work:work-runtime:2.10.0'
+
+    // ── Chart visualization ────────────────────────
+    implementation 'com.github.PhilJay:MPAndroidChart:v3.1.0'
+
+    // ── Testing ──────────────────────────────────────────
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.2'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.7.0'
+}

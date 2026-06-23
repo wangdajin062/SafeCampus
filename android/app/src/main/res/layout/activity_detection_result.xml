@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_gray">
+
+    <com.google.android.material.appbar.AppBarLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        app:elevation="0dp">
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent" android:layout_height="?attr/actionBarSize"
+            android:background="@color/primary"
+            app:navigationIconTint="@color/white"
+            app:title="@string/detection_complete"
+            app:titleTextAppearance="@style/TextToolbar"
+            app:navigationIcon="?attr/homeAsUpIndicator"/>
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <ScrollView
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior"
+        android:fillViewport="true">
+        <LinearLayout
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:padding="16dp">
+
+            <!-- Big risk circle -->
+            <LinearLayout
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:gravity="center"
+                android:padding="16dp">
+
+                <FrameLayout
+                    android:id="@+id/circle_container"
+                    android:layout_width="160dp" android:layout_height="160dp"
+                    android:background="@drawable/bg_risk_orange">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+                        android:orientation="vertical" android:gravity="center">
+                        <TextView android:id="@+id/tv_score"
+                            android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="0" android:textSize="56sp" android:textStyle="bold"
+                            android:textColor="@color/text_primary"/>
+                        <TextView android:id="@+id/tv_risk_level"
+                            android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="@string/detection_analyzing" android:textSize="18sp" android:textStyle="bold"
+                            android:textColor="@color/risk_orange"/>
+                    </LinearLayout>
+                    <ProgressBar android:id="@+id/progress_score"
+                        android:layout_width="match_parent" android:layout_height="match_parent"
+                        android:max="100" android:progress="0" android:visibility="invisible"/>
+                </FrameLayout>
+
+                <TextView android:id="@+id/tv_phone"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp" android:text="********"
+                    android:textSize="18sp" android:textStyle="bold" android:textColor="@color/text_primary"/>
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/tv_rule_badge"
+                    style="@style/ChipRisk"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" android:visibility="gone"
+                    android:textColor="@color/risk_red"
+                    app:chipBackgroundColor="@color/risk_red_light"
+                    android:textSize="12sp"/>
+
+                <TextView android:id="@+id/tv_confidence"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp" android:text=""
+                    android:textSize="13sp" android:textColor="@color/text_secondary"/>
+            </LinearLayout>
+
+            <ProgressBar android:id="@+id/progress_stream"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent" android:layout_height="3dp"
+                android:layout_marginTop="4dp" android:indeterminate="true"
+                android:indeterminateTint="@color/primary"/>
+
+            <!-- Urgent alert card -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_urgent"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="12dp" android:visibility="gone"
+                app:cardBackgroundColor="@color/risk_red_light"
+                app:cardCornerRadius="14dp" app:cardElevation="1dp"
+                app:strokeWidth="1dp" app:strokeColor="@color/risk_red_border">
+                <TextView android:id="@+id/tv_urgent_msg"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:padding="16dp" android:text=""
+                    android:textColor="@color/risk_red"
+                    android:textStyle="bold" android:textSize="14sp"
+                    android:lineSpacingExtra="4dp"/>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Fast detection card -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_fast"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="12dp" android:visibility="gone"
+                app:cardCornerRadius="14dp" app:cardElevation="1dp"
+                app:cardBackgroundColor="@color/white"
+                app:strokeWidth="1dp" app:strokeColor="@color/divider">
+                <LinearLayout
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:padding="16dp">
+                    <LinearLayout
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+                        <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                            android:layout_weight="1" android:text="@string/detection_text_analysis"
+                            android:textStyle="bold" android:textSize="14sp"
+                            android:textColor="@color/text_primary"/>
+                        <TextView android:id="@+id/tv_fast_latency"
+                            android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:textColor="@color/primary" android:textSize="12sp"
+                            android:fontFamily="monospace"/>
+                    </LinearLayout>
+                    <TextView android:id="@+id/tv_modalities"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp" android:text=""
+                        android:textSize="12sp" android:textColor="@color/text_secondary"/>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Speculative decode card -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_spec_draft"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="12dp" android:visibility="gone"
+                app:cardCornerRadius="14dp" app:cardElevation="1dp"
+                app:cardBackgroundColor="@color/white"
+                app:strokeWidth="1dp" app:strokeColor="@color/divider">
+                <LinearLayout
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:padding="16dp">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="@string/detection_voice_analysis"
+                        android:textStyle="bold" android:textSize="14sp"
+                        android:textColor="@color/text_primary"/>
+                    <LinearLayout
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:orientation="horizontal" android:layout_marginTop="6dp">
+                        <TextView android:id="@+id/tv_acceptance"
+                            android:layout_width="0dp" android:layout_height="wrap_content"
+                            android:layout_weight="1" android:textColor="@color/primary" android:textSize="12sp"/>
+                        <TextView android:id="@+id/tv_speedup"
+                            android:layout_width="0dp" android:layout_height="wrap_content"
+                            android:layout_weight="1" android:textColor="@color/primary" android:textSize="12sp"/>
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- CoT reasoning card -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_cot"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="12dp" android:visibility="gone"
+                app:cardCornerRadius="14dp" app:cardElevation="1dp"
+                app:cardBackgroundColor="@color/white"
+                app:strokeWidth="1dp" app:strokeColor="@color/divider">
+                <LinearLayout
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:padding="16dp">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="链式推理分析"
+                        android:textStyle="bold" android:textSize="14sp"
+                        android:textColor="@color/text_primary"/>
+                    <TextView android:id="@+id/tv_cot_content"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp" android:text=""
+                        android:textColor="@color/text_primary" android:textSize="13sp"
+                        android:lineSpacingExtra="4dp" android:typeface="monospace"/>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Final action card -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_action"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="12dp" android:visibility="gone"
+                app:cardCornerRadius="14dp" app:cardElevation="2dp"
+                app:cardBackgroundColor="@color/white"
+                app:strokeWidth="1dp" app:strokeColor="@color/primary">
+                <LinearLayout
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:padding="16dp">
+                    <TextView android:id="@+id/tv_action_hint"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:textColor="@color/text_primary" android:textSize="14sp"
+                        android:lineSpacingExtra="4dp"/>
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_action"
+                        style="@style/BtnPrimary"
+                        android:layout_width="match_parent" android:layout_height="48dp"
+                        android:layout_marginTop="12dp" android:text="..."
+                        android:textSize="15sp"/>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Bottom buttons -->
+            <LinearLayout
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:layout_marginTop="16dp">
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_report"
+                    style="@style/BtnOutline"
+                    android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="1" android:text="@string/action_report"/>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_feedback"
+                    style="@style/BtnOutline"
+                    android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="1" android:layout_marginStart="8dp"
+                    android:text="反馈"/>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_cancel"
+                    style="@style/BtnOutline"
+                    android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="1" android:layout_marginStart="8dp"
+                    android:text="关闭"/>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

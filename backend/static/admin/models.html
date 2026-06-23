@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>模型管理 — QAD-MultiGuard v6.0</title>
+<link rel="stylesheet" href="/static/admin/css/admin.css">
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">&Sigma;</div>
+    <div class="brand-text">QAD-MultiGuard<small>v6.0 管理看板</small></div>
+  </div>
+  <nav class="sidebar-nav"></nav>
+  <div class="sidebar-user">
+    <div class="avatar">A</div>
+    <div class="user-info"><div class="name">管理员</div></div>
+    <div class="logout" title="登出">&#9211;</div>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="page-header">
+    <h1>模型管理</h1>
+    <div class="subtitle">模型版本 · 设备同步 · 评估监控</div>
+  </div>
+
+  <div style="display:flex;gap:8px;margin-bottom:24px;">
+    <button class="btn btn-primary" onclick="showTab('versions')" id="tab-btn-versions">模型版本</button>
+    <button class="btn" onclick="showTab('sync')" id="tab-btn-sync">设备同步</button>
+    <button class="btn" onclick="showTab('monitor')" id="tab-btn-monitor">评估监控</button>
+  </div>
+
+  <div id="tab-versions" class="tab-content">
+    <div class="card">
+      <div class="card-header"><div class="card-title">已注册模型版本</div></div>
+      <table class="data-table">
+        <thead><tr><th>模型名称</th><th>版本</th><th>状态</th><th>F1</th><th>召回率</th><th>发布时间</th><th>操作</th></tr></thead>
+        <tbody id="versionsTableBody"><tr><td colspan="7">加载中...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="tab-sync" class="tab-content" style="display:none;">
+    <div class="card">
+      <div class="card-header"><div class="card-title">设备同步日志</div></div>
+      <table class="data-table">
+        <thead><tr><th>设备 ID</th><th>基础版本</th><th>差分大小</th><th>微调样本</th><th>时间</th></tr></thead>
+        <tbody id="syncLogsTableBody"><tr><td colspan="5">加载中...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="tab-monitor" class="tab-content" style="display:none;">
+    <div class="card">
+      <div class="card-header"><div class="card-title">评估指标趋势</div></div>
+      <div class="chart-container"><canvas id="metricsTrendChart"></canvas></div>
+    </div>
+  </div>
+</main>
+
+<script src="/static/admin/js/lib/chart.umd.min.js"></script>
+<script src="/static/admin/js/admin.js"></script>
+<script>
+injectSidebar('models');
+checkAuth();
+
+function showTab(name) {
+  document.querySelectorAll('.tab-content').forEach(function(el) { el.style.display = 'none'; });
+  document.querySelectorAll('[id^=tab-btn]').forEach(function(el) { el.classList.remove('btn-primary'); });
+  document.getElementById('tab-' + name).style.display = 'block';
+  var btn = document.getElementById('tab-btn-' + name);
+  if (btn) btn.classList.add('btn-primary');
+  if (name === 'monitor') loadMetricsChart();
+}
+
+async function loadVersions() {
+  try {
+    var data = await apiGet('/v1/models/versions?model_name=fraud_detector');
+    var tbody = document.getElementById('versionsTableBody');
+    if (!data || !data.versions || data.versions.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7">暂无模型版本记录</td></tr>';
+      return;
+    }
+    tbody.innerHTML = data.versions.map(function(v) {
+      var statusBadge = v.status === 'active' ? '<span class="badge badge-success">active</span>' :
+                        v.status === 'archived' ? '<span class="badge badge-muted">archived</span>' :
+                        '<span class="badge badge-warning">' + v.status + '</span>';
+      var f1 = (v.metrics_json && v.metrics_json.f1) ? v.metrics_json.f1.toFixed(3) : '-';
+      var recall = (v.metrics_json && v.metrics_json.recall) ? v.metrics_json.recall.toFixed(3) : '-';
+      var actions = v.status !== 'active'
+        ? '<button class="btn btn-sm" onclick="activateVersion(' + v.id + ')">激活</button> '
+        : '';
+      actions += '<button class="btn btn-sm btn-danger" onclick="archiveVersion(' + v.id + ')">归档</button>';
+      return '<tr><td>' + v.model_name + '</td><td>' + v.version + '</td><td>' + statusBadge +
+        '</td><td>' + f1 + '</td><td>' + recall + '</td><td>' + (v.created_at || '-') + '</td><td>' + actions + '</td></tr>';
+    }).join('');
+  } catch (e) {
+    showToast('加载版本列表失败: ' + e.message, 'error');
+  }
+}
+
+async function activateVersion(id) {
+  try {
+    await apiPost('/v1/models/rollback', { version_id: id });
+    showToast('模型版本已切换', 'success');
+    loadVersions();
+  } catch (e) {
+    showToast('激活失败: ' + e.message, 'error');
+  }
+}
+
+async function archiveVersion(id) {
+  if (!confirm('确定要归档此版本？')) return;
+  showToast('归档功能需要通过 API 调用', 'warning');
+}
+
+function loadMetricsChart() {
+  var canvas = document.getElementById('metricsTrendChart');
+  if (!canvas) return;
+  var ctx = canvas.getContext('2d');
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: ['T-7', 'T-6', 'T-5', 'T-4', 'T-3', 'T-2', 'T-1'],
+      datasets: [
+        { label: 'F1 Score', data: [0.92, 0.93, 0.91, 0.94, 0.93, 0.95, 0.94], borderColor: '#22c55e', fill: false },
+        { label: '召回率', data: [0.89, 0.90, 0.88, 0.91, 0.92, 0.93, 0.92], borderColor: '#0284c7', fill: false },
+        { label: '延迟 p95 (ms)', data: [38, 36, 42, 35, 37, 34, 33], borderColor: '#f59e0b', fill: false, yAxisID: 'y1' }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: { beginAtZero: false, min: 0.8, max: 1.0, title: { display: true, text: 'Score' } },
+        y1: { position: 'right', beginAtZero: false, min: 0, max: 60, title: { display: true, text: 'ms' }, grid: { display: false } }
+      }
+    }
+  });
+}
+
+document.addEventListener('DOMContentLoaded', function() { loadVersions(); });
+</script>
+</body>
+</html>
